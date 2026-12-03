@@ -27,6 +27,8 @@ public class FrmPrincipal : Form
         // Menu Vendas
         var mnuVendas = new ToolStripMenuItem("Vendas");
         mnuVendas.DropDownItems.Add(Item("Nova venda", () => Abrir(new FrmVenda())));
+        mnuVendas.DropDownItems.Add(Item("Histórico de vendas", () => Abrir(new FrmHistoricoVendas())));
+        mnuVendas.DropDownItems.Add(Item("Relatório de vendas", () => Abrir(new FrmRelatorioVendas())));
 
         // Menu Estoque
         var mnuEstoque = new ToolStripMenuItem("Estoque");
