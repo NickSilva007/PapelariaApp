@@ -24,11 +24,16 @@ public class FrmPrincipal : Form
         if (usuario?.Perfil == "ADMIN")
             mnuCadastros.DropDownItems.Add(Item("Usuários", () => Abrir(new FrmUsuarios())));
 
+        // Menu Vendas
+        var mnuVendas = new ToolStripMenuItem("Vendas");
+        mnuVendas.DropDownItems.Add(Item("Nova venda", () => Abrir(new FrmVenda())));
+
         // Menu Estoque
         var mnuEstoque = new ToolStripMenuItem("Estoque");
         mnuEstoque.DropDownItems.Add(Item("Controle de estoque", () => Abrir(new FrmEstoque())));
 
         menu.Items.Add(mnuCadastros);
+        menu.Items.Add(mnuVendas);
         menu.Items.Add(mnuEstoque);
         menu.Items.Add(Item("Sair", Close));
         MainMenuStrip = menu;
