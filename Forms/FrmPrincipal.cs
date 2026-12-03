@@ -10,28 +10,32 @@ public class FrmPrincipal : Form
         Text = "Sistema de Papelaria";
         WindowState = FormWindowState.Maximized;
 
+        var usuario = Sessao.UsuarioLogado;
         var menu = new MenuStrip();
 
+        // Menu Cadastros
         var mnuCadastros = new ToolStripMenuItem("Cadastros");
-        var mnuCategorias = new ToolStripMenuItem("Categorias");
-        mnuCategorias.Click += (s, e) =>
-        {
-            using var f = new FrmCategorias();
-            f.ShowDialog(this);
-        };
-        mnuCadastros.DropDownItems.Add(mnuCategorias);
+        mnuCadastros.DropDownItems.Add(Item("Categorias", () => Abrir(new FrmCategorias())));
+        mnuCadastros.DropDownItems.Add(Item("Produtos", () => Abrir(new FrmProdutos())));
+        mnuCadastros.DropDownItems.Add(Item("Clientes", () => Abrir(new FrmClientes())));
+        mnuCadastros.DropDownItems.Add(Item("Fornecedores", () => Abrir(new FrmFornecedores())));
 
-        var mnuSair = new ToolStripMenuItem("Sair");
-        mnuSair.Click += (s, e) => Close();
+        // Cadastro de usuários: somente administrador
+        if (usuario?.Perfil == "ADMIN")
+            mnuCadastros.DropDownItems.Add(Item("Usuários", () => Abrir(new FrmUsuarios())));
+
+        // Menu Estoque
+        var mnuEstoque = new ToolStripMenuItem("Estoque");
+        mnuEstoque.DropDownItems.Add(Item("Controle de estoque", () => Abrir(new FrmEstoque())));
 
         menu.Items.Add(mnuCadastros);
-        menu.Items.Add(mnuSair);
+        menu.Items.Add(mnuEstoque);
+        menu.Items.Add(Item("Sair", Close));
         MainMenuStrip = menu;
 
-        var u = Sessao.UsuarioLogado;
         var lblBemVindo = new Label
         {
-            Text = $"Bem-vindo, {u?.Nome} ({u?.Perfil})",
+            Text = $"Bem-vindo, {usuario?.Nome} ({usuario?.Perfil})",
             AutoSize = true,
             Left = 20,
             Top = 50,
@@ -40,5 +44,21 @@ public class FrmPrincipal : Form
 
         Controls.Add(lblBemVindo);
         Controls.Add(menu);
+    }
+
+    private static ToolStripMenuItem Item(string texto, Action acao)
+    {
+        var item = new ToolStripMenuItem(texto);
+        item.Click += (s, e) => acao();
+        return item;
+    }
+
+    // Abre o formulário como janela modal e libera os recursos ao fechar
+    private void Abrir(Form formulario)
+    {
+        using (formulario)
+        {
+            formulario.ShowDialog(this);
+        }
     }
 }
