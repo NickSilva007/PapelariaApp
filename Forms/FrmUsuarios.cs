@@ -138,6 +138,12 @@ public class FrmUsuarios : Form
             Ui.Aviso("Você não pode inativar o próprio usuário.");
             return;
         }
+        if (_idAtual == Sessao.UsuarioLogado.Id
+            && cmbPerfil.SelectedItem?.ToString() != Sessao.UsuarioLogado.Perfil)
+        {
+            Ui.Aviso("Você não pode alterar o perfil do próprio usuário.");
+            return;
+        }
 
         var usuario = new Usuario
         {

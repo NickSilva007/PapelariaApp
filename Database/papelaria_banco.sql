@@ -273,17 +273,31 @@ INSERT INTO promocoes (nome, descricao, percentual_desconto, data_inicio, data_f
 INSERT INTO promocao_produto (promocao_id, produto_id) VALUES
 (1, 1), (1, 2), (1, 3), (1, 9), (2, 5), (2, 6), (2, 7);
 
--- Uma venda de exemplo (a baixa de estoque já está refletida nos saldos acima)
-INSERT INTO vendas (cliente_id, usuario_id, forma_pagamento, valor_total)
-VALUES (1, 2, 'PIX', 54.90);
+INSERT INTO vendas (cliente_id, usuario_id, data_venda, forma_pagamento, valor_total) VALUES
+(2,    2, CURDATE() - INTERVAL 6 DAY + INTERVAL 10 HOUR, 'DINHEIRO',        43.00),
+(NULL, 2, CURDATE() - INTERVAL 5 DAY + INTERVAL 15 HOUR, 'CARTAO_DEBITO',   39.90),
+(3,    2, CURDATE() - INTERVAL 4 DAY + INTERVAL 11 HOUR, 'CARTAO_CREDITO', 169.70),
+(4,    1, CURDATE() - INTERVAL 3 DAY + INTERVAL 16 HOUR, 'PIX',            121.70),
+(NULL, 2, CURDATE() - INTERVAL 2 DAY + INTERVAL 9 HOUR,  'DINHEIRO',        34.90),
+(1,    2, CURDATE() - INTERVAL 1 DAY + INTERVAL 14 HOUR, 'CARTAO_CREDITO',  79.80),
+(1,    2, NOW(),                                         'PIX',             54.80);
 
 INSERT INTO itens_venda (venda_id, produto_id, quantidade, preco_unitario, desconto, subtotal) VALUES
-(1, 1, 1, 24.90, 0, 24.90),
-(1, 4, 1, 29.90, 0, 29.90);
+(1,  2, 10,   2.50, 0,  25.00), (1, 3, 10,  1.80, 0, 18.00),
+(2,  8,  1,  39.90, 0,  39.90),
+(3,  9,  1, 119.90, 0, 119.90), (3, 1,  2, 24.90, 0, 49.80),
+(4,  4,  3,  29.90, 0,  89.70), (4, 10, 1, 32.00, 0, 32.00),
+(5,  2,  4,   2.50, 0,  10.00), (5, 1,  1, 24.90, 0, 24.90),
+(6,  8,  2,  39.90, 0,  79.80),
+(7,  1,  1,  24.90, 0,  24.90), (7, 4,  1, 29.90, 0, 29.90);
 
-INSERT INTO movimentacoes_estoque (produto_id, usuario_id, tipo, quantidade, motivo, venda_id) VALUES
-(1, 2, 'SAIDA', 1, 'Venda #1', 1),
-(4, 2, 'SAIDA', 1, 'Venda #1', 1);
+INSERT INTO movimentacoes_estoque
+    (produto_id, usuario_id, tipo, quantidade, data_movimento, motivo, venda_id)
+SELECT i.produto_id, v.usuario_id, 'SAIDA', i.quantidade, v.data_venda,
+       CONCAT('Venda #', v.id), v.id
+FROM itens_venda i
+JOIN vendas v ON v.id = i.venda_id
+ORDER BY v.id, i.produto_id;
 
 -- Um pedido de compra de exemplo
 INSERT INTO pedidos_compra (fornecedor_id, usuario_id, status, valor_total) VALUES (2, 1, 'ABERTO', 2250.00);
