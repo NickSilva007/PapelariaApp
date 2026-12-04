@@ -7,13 +7,13 @@ Projeto da **Atividade Final** da disciplina **Programação Visual** (Uni9), de
 
 | Nome | RA |
 |---|---|
-| [Nicolas de Andrade da Silva] | [RA: 924205464] |
-| [Camila da Silva Centello] | [RA: 924108133] |
-| [João Pedro Souza] | [RA: 924113116] |
-| [Henrique Stamckzak Gonçalves] | [RA: 924101537] |
-| [Gabriel Tavares Costa Chaves] | [RA: 924118680] |
-| [Ana Lúcia Soares de Oliveira] | [RA: 324101704] |
-| [Viviane dos Santos Souza] | [RA: 924105503] |
+| Nicolas de Andrade da Silva | 924205464 |
+| Camila da Silva Centello | 924108133 |
+| João Pedro Souza | 924113116 |
+| Henrique Stamckzak Gonçalves | 924101537 |
+| Gabriel Tavares Costa Chaves | 924118680 |
+| Ana Lúcia Soares de Oliveira | 324101704 |
+| Viviane dos Santos Souza | 924105503 |
 
 ## Descrição e objetivo
 
@@ -22,28 +22,42 @@ O objetivo do sistema é permitir o gerenciamento completo da operação: cadast
 
 ## Tecnologias utilizadas
 
-- **C# / Windows Forms** ([.NET X.0 - conferir `TargetFramework` no `PapelariaApp.csproj`])
+- **C# / Windows Forms** (.NET 9)
 - **MySQL 8** (banco de dados) e **MySQL Workbench** (modelagem e consultas)
 - **MySql.Data** (conector do MySQL, via NuGet) e **System.Configuration.ConfigurationManager** (via NuGet)
-- **Visual Studio 2022**
+- **Visual Studio 2022** (17.12 ou superior, por causa do .NET 9)
 - **Git e GitHub** (versionamento)
 
 ## Funcionalidades
 
 - Login de usuário (senha gravada como hash SHA-256) com perfis **ADMIN**, **VENDEDOR** e **ESTOQUISTA**
-- CRUD de **categorias**, **produtos**, **clientes**, **fornecedores** e **usuários** (cadastro de usuários restrito ao perfil ADMIN)
+- **Tela principal com dashboard:** vendas e faturamento do dia, faturamento do mês, quantidade de produtos com estoque baixo, clientes ativos, gráfico do faturamento dos últimos 7 dias e lista dos produtos com estoque baixo
+- CRUD de **categorias**, **produtos**, **clientes**, **fornecedores** e **usuários**
 - Pesquisa de clientes e de produtos, e filtro de produtos por categoria
 - **Controle de estoque:** saldo por produto, consulta de **produtos com estoque baixo** e **movimentação de entrada e saída** com histórico
 - **Venda:** escolha de cliente (ou consumidor final), carrinho de produtos, **cálculo automático do total** e **baixa automática no estoque** em uma única **transação**
 - **Histórico de vendas** com filtro por período e cliente e detalhe dos itens
 - **Relatório de vendas:** quantidade, faturamento, ticket médio, vendas por forma de pagamento e produtos mais vendidos
-- Tela principal com menu
 
 ### Diferenciais implementados
 
-- Controle de permissões por perfil de usuário
+- Dashboard com indicadores e gráfico de vendas na tela principal
+- Controle de permissões por perfil de usuário (tabela abaixo)
 - Sistema de promoções: o desconto da promoção ativa é aplicado automaticamente na venda
 - Exportação do histórico e do relatório de vendas para CSV (abre no Excel)
+
+### Permissões por perfil
+
+O menu mostra apenas as telas que o perfil do usuário pode acessar.
+
+| Tela | ADMIN | VENDEDOR | ESTOQUISTA |
+|---|:-:|:-:|:-:|
+| Categorias, Produtos, Fornecedores | ✓ | | ✓ |
+| Controle de estoque | ✓ | | ✓ |
+| Clientes | ✓ | ✓ | |
+| Nova venda, Histórico de vendas | ✓ | ✓ | |
+| Relatório de vendas | ✓ | | |
+| Usuários | ✓ | | |
 
 ## Modelo do banco de dados
 
@@ -90,12 +104,12 @@ O PDF com o MER, as cardinalidades, as decisões de modelagem e o modelo físico
 ## Estrutura do projeto
 
 ```
-├── database/
+├── Database/
+│   ├── Conexao.cs               # classe de conexão com o MySQL
 │   └── papelaria_banco.sql      # script completo do banco (estrutura + dados de teste)
-├── docs/                        # PDF das modelagens, imagens do MER e prints
-├── Database/Conexao.cs          # classe de conexão com o MySQL
+├── docs/                        # PDF das modelagens, imagens do MER/modelo físico e prints
 ├── Models/                      # classes de domínio (Produto, Venda, Cliente...)
-├── DAO/                         # acesso a dados (CRUDs, vendas, relatórios)
+├── DAO/                         # acesso a dados (CRUDs, vendas, relatórios, dashboard)
 ├── Forms/                       # telas Windows Forms
 ├── Util/                        # validações, mensagens e exportação CSV
 ├── Program.cs                   # ponto de entrada (login e tela principal)
@@ -117,7 +131,7 @@ A aplicação segue a separação em camadas **Model**, **DAO**, **Forms** e **c
 ### 1. Baixar o projeto
 
 ```
-git clone <URL-DO-REPOSITORIO>
+git clone https://github.com/NickSilva007/PapelariaApp.git
 ```
 
 ### 2. Criar o banco de dados
@@ -125,15 +139,15 @@ git clone <URL-DO-REPOSITORIO>
 Com o MySQL em execução:
 
 1. Abra o **MySQL Workbench** e conecte na sua instância local.
-2. Vá em **File > Open SQL Script** e escolha `database/papelaria_banco.sql`.
+2. Vá em **File > Open SQL Script** e escolha `Database/papelaria_banco.sql`.
 3. Execute o script inteiro (ícone do raio, ou `Ctrl+Shift+Enter`).
 
-O script recria o banco `papelaria` do zero, cria as tabelas e views e insere os dados de teste.
+O script recria o banco `papelaria` do zero, cria as tabelas e views e insere os dados de teste, incluindo vendas dos últimos 7 dias (as datas são calculadas a partir do dia em que o script é executado).
 
 Alternativa pelo terminal:
 
 ```
-mysql -u root -p < database/papelaria_banco.sql
+mysql -u root -p < Database/papelaria_banco.sql
 ```
 
 Para conferir, rode no Workbench:
@@ -159,7 +173,7 @@ O arquivo `App.config` com a senha **não** é versionado. Para criá-lo:
 
 ## Passo a passo para execução
 
-1. Abra o arquivo `PapelariaApp.csproj` (ou a solução `.sln`, se existir) no Visual Studio.
+1. Abra o arquivo `PapelariaApp.csproj` no Visual Studio (em versões mais recentes também é possível abrir a solução `PapelariaApp.slnx`).
 2. Aguarde a restauração automática dos pacotes NuGet (`MySql.Data` e `System.Configuration.ConfigurationManager`).
 3. Pressione **F5** para compilar e executar.
 4. Entre com um dos usuários de teste:
@@ -172,12 +186,17 @@ O arquivo `App.config` com a senha **não** é versionado. Para criá-lo:
 
 > Usuários e senhas acima existem apenas para demonstração, na massa de teste do banco.
 
+O menu muda conforme o perfil: entre com `maria` ou `joao` para ver o controle de permissões.
+
 ### Roteiro de demonstração
 
-1. **Estoque > Controle de estoque:** marque "Somente estoque baixo" (impressora e cartucho aparecem).
-2. **Vendas > Nova venda:** escolha um cliente, adicione 2 *Mouse Óptico USB* (promoção de 15% aplicada automaticamente) e finalize.
-3. **Estoque > Controle de estoque:** o saldo do mouse foi reduzido e o histórico mostra a saída da venda.
-4. **Vendas > Histórico de vendas** e **Relatório de vendas:** a venda aparece e entra nos totais.
+Use o usuário `admin`.
+
+1. **Tela principal:** confira os indicadores, o gráfico dos últimos 7 dias e a lista de estoque baixo.
+2. **Estoque > Controle de estoque:** marque "Somente estoque baixo" (impressora e cartucho aparecem).
+3. **Vendas > Nova venda:** escolha um cliente, adicione 2 *Mouse Óptico USB* (a promoção "Semana da Informática", de 15%, vale de 01/12 a 31/12/2026 e é aplicada automaticamente) e finalize.
+4. **Estoque > Controle de estoque:** o saldo do mouse foi reduzido e o histórico mostra a saída da venda.
+5. **Vendas > Histórico de vendas** e **Relatório de vendas:** a venda aparece e entra nos totais. Ao fechar as telas, o dashboard é atualizado.
 
 ## Screenshots
 
@@ -194,4 +213,4 @@ O arquivo `App.config` com a senha **não** é versionado. Para criá-lo:
 
 - PDF das modelagens (MER + modelo físico): [`docs/Modelagens_Papelaria.pdf`](docs/Modelagens_Papelaria.pdf)
 - Projeto completo neste repositório
-- Script SQL do banco: [`database/papelaria_banco.sql`](database/papelaria_banco.sql)
+- Script SQL do banco: [`Database/papelaria_banco.sql`](Database/papelaria_banco.sql)

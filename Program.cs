@@ -9,6 +9,13 @@ internal static class Program
     {
         ApplicationConfiguration.Initialize();
 
+        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+        Application.ThreadException += (s, e) => MostrarErro(e.Exception);
+        AppDomain.CurrentDomain.UnhandledException += (s, e) =>
+        {
+            if (e.ExceptionObject is Exception ex) MostrarErro(ex);
+        };
+
         // Primeiro o login; só abre o menu principal se for aprovado
         using (var login = new FrmLogin())
         {
@@ -16,5 +23,11 @@ internal static class Program
         }
 
         Application.Run(new FrmPrincipal());
+    }
+
+    private static void MostrarErro(Exception ex)
+    {
+        MessageBox.Show("Ocorreu um erro inesperado:\n" + ex.Message, "Erro",
+            MessageBoxButtons.OK, MessageBoxIcon.Error);
     }
 }
